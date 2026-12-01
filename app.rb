@@ -3,6 +3,7 @@ require 'sinatra/content_for'
 require 'haml'
 require 'sequel'
 require './grid'
+require './webrick_log'
 # require 'dotenv/load'
 
 # db_url = ENV['POSTGRES_URL'] || "postgres://#{ENV['POSTGRES_USER']}:#{ENV['POSTGRES_PASSWORD']}@#{ENV['POSTGRES_HOST']}/#{ENV['POSTGRES_DATABASE']}?sslmode=require"
