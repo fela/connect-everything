@@ -124,6 +124,27 @@ class Item < Sequel::Model
   set_primary_key :text
 end
 
+# Accept only what the app writes: session_id and name as valid UTF-8 strings,
+# already_played as a boolean. Other shapes make rack-session or the page raise
+# or misbehave, so they are treated like a cookie that fails to decode: the
+# player gets a fresh session.
+class SessionCookieCoder < Rack::Session::Cookie::Base64::JSON
+  def decode(str)
+    data = super
+    data if data.is_a?(Hash) && data.all? { |key, value| valid_field?(key, value) }
+  end
+
+  private
+
+  def valid_field?(key, value)
+    case key
+    when "session_id", "name" then value.is_a?(String) && value.valid_encoding?
+    when "already_played" then value == true || value == false
+    else false
+    end
+  end
+end
+
 configure do
   Sequel::Model.raise_on_save_failure = true
 
@@ -134,7 +155,7 @@ configure do
   # cookie the browser sends, so a crafted cookie could run code. JSON.parse
   # builds only plain data.
   use Rack::Session::Cookie, expire_after: month*3,
-    coder: Rack::Session::Cookie::Base64::JSON.new
+    coder: SessionCookieCoder.new
   #enable :sessions
 end
 
