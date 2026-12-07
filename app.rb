@@ -131,7 +131,8 @@ configure do
   month = 2592000
   # The session holds only the player's own name and a played flag, so it is
   # left unsigned. Without a secret, the default coder runs Marshal.load on the
-  # cookie the browser sends, so a crafted cookie could run code; JSON can't.
+  # cookie the browser sends, so a crafted cookie could run code. JSON.parse
+  # builds only plain data.
   use Rack::Session::Cookie, expire_after: month*3,
     coder: Rack::Session::Cookie::Base64::JSON.new
   #enable :sessions
